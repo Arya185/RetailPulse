@@ -1,0 +1,7 @@
+retail_raw_csv.source_row	retail_raw_csv.invoice_no	retail_raw_csv.stock_code	retail_raw_csv.description	retail_raw_csv.quantity	retail_raw_csv.invoice_date	retail_raw_csv.unit_price	retail_raw_csv.customer_id	retail_raw_csv.country	retail_raw_csv.line_revenue	retail_raw_csv.invoice_type	retail_raw_csv.is_cancellation	retail_raw_csv.is_negative_quantity	retail_raw_csv.is_nonpositive_price	retail_raw_csv.is_missing_description	retail_raw_csv.is_missing_customer	retail_raw_csv.is_valid_sale
+2	536365	85123A	WHITE HANGING HEART T-LIGHT HOLDER	6	2010-12-01 08:26:00	2.55	17850	United Kingdom	15.3	sale	False	False	False	False	False	True
+111	536381	82567	AIRLINE LOUNGE,METAL SIGN	2	2010-12-01 09:41:00	2.1	15311	United Kingdom	4.2	sale	False	False	False	False	False	True
+255	536394	21506	FANCY FONT BIRTHDAY CARD,	24	2010-12-01 10:39:00	0.42	13408	United Kingdom	10.08	sale	False	False	False	False	False	True
+873	536477	22041	RECORD FRAME 7" SINGLE SIZE	48	2010-12-01 12:27:00	2.1	16210	United Kingdom	100.8	sale	False	False	False	False	False	True
+1408	536540	85071C	CHARLIE+LOLA"EXTREMELY BUSY" SIGN	6	2010-12-01 14:05:00	2.55	14911	EIRE	15.3	sale	False	False	False	False	False	True
+541910	581587	22138	BAKING SET 9 PIECE RETROSPOT	3	2011-12-09 12:50:00	4.95	12680	France	14.85	sale	False	False	False	False	False	True

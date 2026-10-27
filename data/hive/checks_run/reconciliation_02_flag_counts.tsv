@@ -1,0 +1,6 @@
+check_name	actual
+adjustment_rows	3
+cancellation_rows	9251
+missing_description_rows	1454
+negative_quantity_rows	10587
+nonpositive_price_rows	2512

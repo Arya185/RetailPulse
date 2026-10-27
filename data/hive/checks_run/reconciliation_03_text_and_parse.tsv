@@ -1,0 +1,6 @@
+check_name	actual
+description_rows_with_comma	4751
+description_rows_with_quote	1238
+missing_customer_rows	135037
+unparsed_boolean_rows	0
+unparsed_numeric_or_date_rows	0

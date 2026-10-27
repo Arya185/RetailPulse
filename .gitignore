@@ -1,0 +1,56 @@
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Secrets / local config
+.env
+.env.*
+!.env.example
+
+# Data (datasets and generated outputs); keep only .gitkeep placeholders
+data/raw/*
+data/interim/*
+data/processed/*
+!data/raw/.gitkeep
+!data/interim/.gitkeep
+!data/processed/.gitkeep
+*.csv
+!tests/fixtures/*.csv
+*.xlsx
+*.xls
+*.zip
+*.parquet
+*.orc
+
+# Docker volumes / local overrides
+docker/volumes/
+docker/.env
+docker-compose.override.yml
+
+# Python caches and build
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+
+# Test / lint artifacts
+.pytest_cache/
+.ruff_cache/
+.coverage
+coverage.xml
+htmlcov/
+
+# Logs
+*.log
+logs/
+
+# Streamlit / OS / IDE
+.streamlit/secrets.toml
+.DS_Store
+.idea/
+.vscode/
+
+# Downloaded Hadoop tarball (resumable fetch, see docker/hadoop/fetch.sh)
+docker/hadoop/dist/

@@ -1,0 +1,203 @@
+{
+  "checks": [
+    {
+      "actual": "536641",
+      "expected": "536641",
+      "name": "csv_rows_equal_reference_input_rows",
+      "passed": true
+    },
+    {
+      "actual": "10631048.74",
+      "expected": "10631048.74",
+      "name": "monthly_gross_revenue_total",
+      "passed": true
+    },
+    {
+      "actual": "10631048.74",
+      "expected": "10631048.74",
+      "name": "country_revenue_total",
+      "passed": true
+    },
+    {
+      "actual": "10631048.74",
+      "expected": "10631048.74",
+      "name": "product_revenue_total",
+      "passed": true
+    },
+    {
+      "actual": "5572419",
+      "expected": "5572419",
+      "name": "monthly_valid_units_total",
+      "passed": true
+    },
+    {
+      "actual": "5572419",
+      "expected": "5572419",
+      "name": "country_valid_units_total",
+      "passed": true
+    },
+    {
+      "actual": "5572419",
+      "expected": "5572419",
+      "name": "product_valid_units_total",
+      "passed": true
+    },
+    {
+      "actual": "10631048.74",
+      "expected": "10631048.74",
+      "name": "rfm_known_plus_unattributed_revenue",
+      "passed": true
+    },
+    {
+      "actual": "True",
+      "expected": "True",
+      "name": "rfm_reconciliation_flag",
+      "passed": true
+    },
+    {
+      "actual": "True",
+      "expected": "True",
+      "name": "product_revenue_rank_is_permutation_of_1_to_n",
+      "passed": true
+    },
+    {
+      "actual": "True",
+      "expected": "True",
+      "name": "product_unit_rank_is_permutation_of_1_to_n",
+      "passed": true
+    },
+    {
+      "actual": "True",
+      "expected": "True",
+      "name": "rfm_customer_ids_unique",
+      "passed": true
+    },
+    {
+      "actual": "536641",
+      "expected": "536641",
+      "name": "quality_report_output_rows",
+      "passed": true
+    },
+    {
+      "actual": "524877",
+      "expected": "524877",
+      "name": "quality_report_valid_sale_rows",
+      "passed": true
+    },
+    {
+      "actual": "10631048.74",
+      "expected": "10631048.74",
+      "name": "quality_report_valid_sale_revenue",
+      "passed": true
+    }
+  ],
+  "exports": {
+    "country_sales.csv": {
+      "columns": [
+        "country",
+        "gross_revenue",
+        "valid_invoices",
+        "valid_units",
+        "known_customers",
+        "revenue_share_pct"
+      ],
+      "reference_function": "country_sales",
+      "rows": 38,
+      "sha256": "4a83b5412c39a12e50a38330b054623e3dfb3b2ea3b8815f1460cb1c5d9e9d28"
+    },
+    "customer_rfm.csv": {
+      "columns": [
+        "customer_id",
+        "recency_days",
+        "frequency",
+        "monetary",
+        "r_score",
+        "f_score",
+        "m_score"
+      ],
+      "reference_function": "customer_rfm",
+      "rows": 4338,
+      "sha256": "55ef8399a81644c976b241e42471600363b6ce7904c0e323f0298c803a8f3b5d"
+    },
+    "monthly_revenue.csv": {
+      "columns": [
+        "month",
+        "gross_revenue",
+        "valid_invoices",
+        "valid_units",
+        "known_customers",
+        "avg_order_value",
+        "cancellation_revenue",
+        "cancellation_invoices",
+        "gross_plus_cancellations",
+        "negative_quantity_noncancel_rows",
+        "nonpositive_price_rows",
+        "is_partial_month"
+      ],
+      "reference_function": "monthly_revenue",
+      "rows": 13,
+      "sha256": "9a1222b7b1a20b8eb3a25de0e2f3851186d0821c8877f66e720e9c9f6bcc3b39"
+    },
+    "top_products.csv": {
+      "columns": [
+        "stock_code",
+        "description",
+        "gross_revenue",
+        "valid_units",
+        "valid_invoices",
+        "revenue_rank",
+        "unit_rank",
+        "is_alpha_only_code"
+      ],
+      "reference_function": "top_products",
+      "rows": 3921,
+      "sha256": "6617342232bc0bc9b13311ced6160ab29e5159b933fc47d92d4153ef927c62f5"
+    }
+  },
+  "formats": {
+    "boolean": "true/false",
+    "decimal": "exact text, no floats",
+    "encoding": "utf-8",
+    "missing": "empty field",
+    "newline": "\\n"
+  },
+  "generated_at_utc": "2026-10-27T09:40:23+00:00",
+  "package_versions": {
+    "numpy": "2.5.4",
+    "openpyxl": "3.1.5",
+    "pandas": "2.3.3",
+    "python": "3.12.2",
+    "retailpulse": "0.1.0"
+  },
+  "reference_functions": {
+    "country_sales": "country_sales",
+    "customer_rfm": "customer_rfm",
+    "monthly_revenue": "monthly_revenue",
+    "top_products": "top_products"
+  },
+  "reference_module": "retailpulse.analytics.reference",
+  "regenerate": "retailpulse analytics export-reference",
+  "source": {
+    "path": "data/processed/online_retail_clean.csv",
+    "quality_report_present": true,
+    "rows": 536641,
+    "sha256": "f4b9874f14bac0548ca030fff728b2df44a398e4aee31732f62f5b45021dee1a"
+  },
+  "summary": {
+    "alpha_only_codes": [
+      "DOT",
+      "POST",
+      "M",
+      "AMAZONFEE",
+      "DCGSSBOY",
+      "DCGSSGIRL",
+      "S",
+      "m",
+      "PADS"
+    ],
+    "rfm_snapshot_date": "2011-12-10",
+    "valid_sale_revenue": "10631048.74",
+    "valid_sale_rows": 524877,
+    "valid_units": 5572419
+  }
+}
