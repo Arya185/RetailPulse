@@ -1,0 +1,6 @@
+# Local-only dashboard settings. Secrets would go in .streamlit/secrets.toml (git-ignored).
+[server]
+address = "127.0.0.1"   # bind to localhost only
+
+[browser]
+gatherUsageStats = false

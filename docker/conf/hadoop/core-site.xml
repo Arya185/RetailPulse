@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<configuration>
+  <property>
+    <name>fs.defaultFS</name>
+    <value>hdfs://namenode:8020</value>
+  </property>
+  <!-- HiveServer2's embedded metastore reaches HDFS as "hadoop (auth:PROXY) via hadoop"; the
+       NameNode rejects that unless the proxy user is authorized (seen in its log as
+       "unauthorized for user hadoop (auth:PROXY)"). hosts = the project's own Docker bridge
+       network (retailpulse_default, currently 172.18.0.0/16). Docker assigns that subnet and the
+       container addresses, so if the network is ever recreated with another subnet, update it.
+       groups = the group the NameNode resolves for user hadoop ("hdfs groups hadoop" -> hadoop).
+       Local development only: authentication is "simple", so this adds no real security. -->
+  <property>
+    <name>hadoop.proxyuser.hadoop.hosts</name>
+    <value>172.18.0.0/16</value>
+  </property>
+  <property>
+    <name>hadoop.proxyuser.hadoop.groups</name>
+    <value>hadoop</value>
+  </property>
+</configuration>

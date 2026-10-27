@@ -1,0 +1,77 @@
+# Local single-node stack: HDFS (NameNode + DataNode) and HiveServer2. YARN/Postgres are not used.
+name: retailpulse
+
+services:
+  namenode:
+    build:
+      context: .
+      dockerfile: hadoop/Dockerfile
+      platforms: [linux/arm64]
+    image: retailpulse/hadoop:3.4.3-arm64
+    platform: linux/arm64
+    command: ["namenode"]
+    init: true
+    hostname: namenode
+    mem_limit: 768m
+    ports:
+      - "127.0.0.1:9870:9870"
+    volumes:
+      - hdfs-name:/hadoop/dfs/name
+      - ./conf/hadoop/core-site.xml:/opt/hadoop/etc/hadoop/core-site.xml:ro
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9870"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  datanode:
+    image: retailpulse/hadoop:3.4.3-arm64
+    platform: linux/arm64
+    command: ["datanode"]
+    init: true
+    hostname: datanode
+    mem_limit: 512m
+    depends_on:
+      namenode:
+        condition: service_healthy
+    volumes:
+      - hdfs-data:/hadoop/dfs/data
+    healthcheck:
+      test: ["CMD", "bash", "-c", "exec 3<>/dev/tcp/127.0.0.1/9864"]
+      interval: 10s
+      timeout: 5s
+      retries: 12
+      start_period: 20s
+
+  # HiveServer2 with the embedded Derby metastore (state lives in the container, not a volume).
+  # Verified on Hive 4.1.0 (see docs/hive.md). No healthcheck: Bash and /dev/tcp work in this
+  # image, but none was added, so readiness is checked with Beeline. Heap is the image default
+  # (-Xmx1G, set by its entrypoint); do not add a second -Xmx here.
+  hive:
+    image: apache/hive:4.1.0@sha256:b957bb0e698e560d24e162b7549d79f191d58703e92899a886618c317f6e8f30
+    platform: linux/arm64
+    init: true
+    hostname: hive
+    mem_limit: 2048m
+    environment:
+      SERVICE_NAME: hiveserver2
+      HIVE_CUSTOM_CONF_DIR: /hive_custom_conf
+      HADOOP_USER_NAME: hadoop
+      SERVICE_OPTS: "-Dhive.metastore.warehouse.dir=/retailpulse/warehouse"
+    ports:
+      - "127.0.0.1:10000:10000"
+      - "127.0.0.1:10002:10002"
+    volumes:
+      - ./conf/hive/core-site.xml:/opt/hive/conf/core-site.xml:ro
+      - ./conf/hive/beeline-log4j2.properties:/opt/beeline-client/beeline-log4j2.properties:ro
+      - ../hql:/opt/retailpulse/hql:ro
+    depends_on:
+      namenode:
+        condition: service_healthy
+      datanode:
+        condition: service_healthy
+
+volumes:
+  hdfs-name:
+  hdfs-data:
