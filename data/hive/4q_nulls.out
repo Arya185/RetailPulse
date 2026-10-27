@@ -1,0 +1,2 @@
+n	null_source_row	null_quantity	null_invoice_ts	null_unit_price	null_line_revenue	null_any_flag	null_description	null_customer	null_country	cancellation_rows	negative_quantity_rows	nonpositive_price_rows	flag_missing_description	flag_missing_customer	min_ts	max_ts
+536641	0	0	0	0	0	0	1454	135037	0	9251	10587	2512	1454	135037	2010-12-01 08:26:00.0	2011-12-09 12:50:00.0

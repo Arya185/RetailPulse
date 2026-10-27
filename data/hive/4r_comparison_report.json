@@ -1,0 +1,565 @@
+{
+  "failed": [
+    "monthly_revenue",
+    "country_sales",
+    "top_products"
+  ],
+  "format": {
+    "assumption": "unverified: the real Beeline output has not been inspected",
+    "delimiter": "tab",
+    "name": "tsv"
+  },
+  "generated_at_utc": "2026-10-27T13:46:13+00:00",
+  "hive_dir": "/private/tmp/claude-501/-Users-aryapatel-arya-Programming-code-RetailPulse/c4034c3e-2ad2-47a0-ab2b-29f8516ce06d/scratchpad/phase4r_cmp",
+  "reconciliation": {
+    "file": "checks.tsv",
+    "problem_counts": {},
+    "problems": [],
+    "status": "not_provided",
+    "truncated": false
+  },
+  "reference": {
+    "generated_at_utc": "2026-10-27T09:40:23+00:00",
+    "source_sha256": "f4b9874f14bac0548ca030fff728b2df44a398e4aee31732f62f5b45021dee1a"
+  },
+  "reference_dir": "data/reference",
+  "status": "fail",
+  "tables": {
+    "country_sales": {
+      "actual_rows": 38,
+      "expected_rows": 38,
+      "file": "country_sales.tsv",
+      "problem_counts": {
+        "row_order": 1
+      },
+      "problems": [
+        {
+          "actual": "Czech Republic",
+          "category": "row_order",
+          "expected": "Netherlands",
+          "file": "country_sales.tsv",
+          "line": 3,
+          "message": "country_sales.tsv: row order differs from the reference at 37 position(s); first at line 3: expected key 'Netherlands', found 'Czech Republic'",
+          "row": 2
+        }
+      ],
+      "sha256": "f96e6909caf9169c50473b93dc0df42a726ffb7d3dffc93cdd4d73cf69ab79e0",
+      "status": "fail",
+      "truncated": false
+    },
+    "customer_rfm": {
+      "actual_rows": 4338,
+      "expected_rows": 4338,
+      "file": "customer_rfm.tsv",
+      "problem_counts": {},
+      "problems": [],
+      "sha256": "4dd20c0cad89f11364526120813d5218ec6c5c606e81c5dc93742c8b376f68b4",
+      "status": "pass",
+      "truncated": false
+    },
+    "monthly_revenue": {
+      "actual_rows": 13,
+      "expected_rows": 13,
+      "file": "monthly_revenue.tsv",
+      "problem_counts": {
+        "malformed_value": 13
+      },
+      "problems": [
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 2,
+          "message": "monthly_revenue.tsv line 2, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 1
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 3,
+          "message": "monthly_revenue.tsv line 3, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 2
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 4,
+          "message": "monthly_revenue.tsv line 4, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 3
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 5,
+          "message": "monthly_revenue.tsv line 5, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 4
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 6,
+          "message": "monthly_revenue.tsv line 6, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 5
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 7,
+          "message": "monthly_revenue.tsv line 7, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 6
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 8,
+          "message": "monthly_revenue.tsv line 8, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 7
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 9,
+          "message": "monthly_revenue.tsv line 9, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 8
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 10,
+          "message": "monthly_revenue.tsv line 10, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 9
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 11,
+          "message": "monthly_revenue.tsv line 11, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 10
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 12,
+          "message": "monthly_revenue.tsv line 12, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 11
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 13,
+          "message": "monthly_revenue.tsv line 13, column 'is_partial_month': expected 'true' or 'false', got 'FALSE'",
+          "row": 12
+        },
+        {
+          "actual": "TRUE",
+          "category": "malformed_value",
+          "column": "is_partial_month",
+          "file": "monthly_revenue.tsv",
+          "line": 14,
+          "message": "monthly_revenue.tsv line 14, column 'is_partial_month': expected 'true' or 'false', got 'TRUE'",
+          "row": 13
+        }
+      ],
+      "sha256": "f3472b13dd901236591552320e50c8a9a2fadf27e801ed1a8ca541f5ca4d70cf",
+      "status": "fail",
+      "truncated": false
+    },
+    "top_products": {
+      "actual_rows": 3921,
+      "expected_rows": 3921,
+      "file": "top_products.tsv",
+      "problem_counts": {
+        "malformed_value": 3921,
+        "row_order": 1
+      },
+      "problems": [
+        {
+          "actual": "TRUE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 2,
+          "message": "top_products.tsv line 2, column 'is_alpha_only_code': expected 'true' or 'false', got 'TRUE'",
+          "row": 1
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 3,
+          "message": "top_products.tsv line 3, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 2
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 4,
+          "message": "top_products.tsv line 4, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 3
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 5,
+          "message": "top_products.tsv line 5, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 4
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 6,
+          "message": "top_products.tsv line 6, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 5
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 7,
+          "message": "top_products.tsv line 7, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 6
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 8,
+          "message": "top_products.tsv line 8, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 7
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 9,
+          "message": "top_products.tsv line 9, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 8
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 10,
+          "message": "top_products.tsv line 10, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 9
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 11,
+          "message": "top_products.tsv line 11, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 10
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 12,
+          "message": "top_products.tsv line 12, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 11
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 13,
+          "message": "top_products.tsv line 13, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 12
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 14,
+          "message": "top_products.tsv line 14, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 13
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 15,
+          "message": "top_products.tsv line 15, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 14
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 16,
+          "message": "top_products.tsv line 16, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 15
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 17,
+          "message": "top_products.tsv line 17, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 16
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 18,
+          "message": "top_products.tsv line 18, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 17
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 19,
+          "message": "top_products.tsv line 19, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 18
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 20,
+          "message": "top_products.tsv line 20, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 19
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 21,
+          "message": "top_products.tsv line 21, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 20
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 22,
+          "message": "top_products.tsv line 22, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 21
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 23,
+          "message": "top_products.tsv line 23, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 22
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 24,
+          "message": "top_products.tsv line 24, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 23
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 25,
+          "message": "top_products.tsv line 25, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 24
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 26,
+          "message": "top_products.tsv line 26, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 25
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 27,
+          "message": "top_products.tsv line 27, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 26
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 28,
+          "message": "top_products.tsv line 28, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 27
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 29,
+          "message": "top_products.tsv line 29, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 28
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 30,
+          "message": "top_products.tsv line 30, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 29
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 31,
+          "message": "top_products.tsv line 31, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 30
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 32,
+          "message": "top_products.tsv line 32, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 31
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 33,
+          "message": "top_products.tsv line 33, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 32
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 34,
+          "message": "top_products.tsv line 34, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 33
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 35,
+          "message": "top_products.tsv line 35, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 34
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 36,
+          "message": "top_products.tsv line 36, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 35
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 37,
+          "message": "top_products.tsv line 37, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 36
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 38,
+          "message": "top_products.tsv line 38, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 37
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 39,
+          "message": "top_products.tsv line 39, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 38
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 40,
+          "message": "top_products.tsv line 40, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 39
+        },
+        {
+          "actual": "FALSE",
+          "category": "malformed_value",
+          "column": "is_alpha_only_code",
+          "file": "top_products.tsv",
+          "line": 41,
+          "message": "top_products.tsv line 41, column 'is_alpha_only_code': expected 'true' or 'false', got 'FALSE'",
+          "row": 40
+        }
+      ],
+      "sha256": "4f7a2a48d571e914538d7a9d8cbdcec72a720012f4fe3b9de070f5de1b971d82",
+      "status": "fail",
+      "truncated": true
+    }
+  }
+}

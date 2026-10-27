@@ -1,0 +1,65 @@
+{
+  "failed": [],
+  "format": {
+    "assumption": "unverified: the real Beeline output has not been inspected",
+    "delimiter": "tab",
+    "name": "tsv"
+  },
+  "generated_at_utc": "2026-10-27T13:51:09+00:00",
+  "hive_dir": "/private/tmp/claude-501/-Users-aryapatel-arya-Programming-code-RetailPulse/c4034c3e-2ad2-47a0-ab2b-29f8516ce06d/scratchpad/phase4s_cmp",
+  "reconciliation": {
+    "file": "checks.tsv",
+    "problem_counts": {},
+    "problems": [],
+    "status": "not_provided",
+    "truncated": false
+  },
+  "reference": {
+    "generated_at_utc": "2026-10-27T09:40:23+00:00",
+    "source_sha256": "f4b9874f14bac0548ca030fff728b2df44a398e4aee31732f62f5b45021dee1a"
+  },
+  "reference_dir": "data/reference",
+  "status": "pass",
+  "tables": {
+    "country_sales": {
+      "actual_rows": 38,
+      "expected_rows": 38,
+      "file": "country_sales.tsv",
+      "problem_counts": {},
+      "problems": [],
+      "sha256": "0d2acb4837ff5f840576c7d5e1412848e007901a09c5816bde64d18622eb4c91",
+      "status": "pass",
+      "truncated": false
+    },
+    "customer_rfm": {
+      "actual_rows": 4338,
+      "expected_rows": 4338,
+      "file": "customer_rfm.tsv",
+      "problem_counts": {},
+      "problems": [],
+      "sha256": "4dd20c0cad89f11364526120813d5218ec6c5c606e81c5dc93742c8b376f68b4",
+      "status": "pass",
+      "truncated": false
+    },
+    "monthly_revenue": {
+      "actual_rows": 13,
+      "expected_rows": 13,
+      "file": "monthly_revenue.tsv",
+      "problem_counts": {},
+      "problems": [],
+      "sha256": "90dd27e84db878db22d8dabda043f2637d4d44045ca8b36cc79aef549b5e4700",
+      "status": "pass",
+      "truncated": false
+    },
+    "top_products": {
+      "actual_rows": 3921,
+      "expected_rows": 3921,
+      "file": "top_products.tsv",
+      "problem_counts": {},
+      "problems": [],
+      "sha256": "3431cd30bf4cd2f214bfafb85ab32899f1239704a84c4082436602cbd45fccfc",
+      "status": "pass",
+      "truncated": false
+    }
+  }
+}
