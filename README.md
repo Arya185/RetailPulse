@@ -3,7 +3,8 @@
 RetailPulse is a Big Data Analytics project on the UCI Online Retail dataset (ID 352). It cleans a
 messy transaction log under an explicit data-quality policy, computes revenue analytics in Python,
 stores the cleaned data in HDFS, reproduces the same analytics with Hive, and checks the Hive
-results against the Python implementation. A Streamlit dashboard presents the Python results.
+results against the Python implementation. A Streamlit dashboard shows live Hive query results, and
+falls back, visibly labelled, to the Python results when Hive is unavailable.
 
 **The problem.** Transaction data contains cancellations, adjustments, duplicates, missing customer
 ids and negative quantities. Analytics on it are only trustworthy if the rules are explicit and the
@@ -25,7 +26,9 @@ HiveQL), and reconciles the two.
   analytics views, four exports and 27 reconciliation checks (`hql/`).
 - **Reconciliation:** `retailpulse hive compare` compares the Hive exports and checks with the
   reference exports, with exact decimal comparison and row-level mismatch reports.
-- **Dashboard:** a local Streamlit app over the verified Python reference exports.
+- **Dashboard:** a local Streamlit app that queries the running HiveServer2 ("Data source: Live
+  Hive") and, if Hive is unavailable or you choose it, shows the verified Python reference
+  exports under an explicit "Python reference baseline" label.
 
 ## Architecture
 
@@ -36,12 +39,13 @@ flowchart LR
         CLEAN --> CSV["Cleaned CSV +<br/>quality_report.json"]
         CSV --> REF["Python reference analytics<br/>retailpulse analytics export-reference"]
         REF --> EXP["Reference exports + manifest<br/>data/reference/"]
-        EXP --> DASH["Streamlit dashboard<br/>(Python reference only)"]
+        EXP -.->|"labelled fallback"| DASH["Streamlit dashboard<br/>(live Hive, or labelled<br/>Python fallback)"]
     end
     subgraph DK["Docker, single node, arm64"]
         HDFS[("HDFS<br/>NameNode + DataNode")] --> HIVE["Hive 4.1.0<br/>raw, ORC, views"]
         HIVE --> HEXP["Hive exports +<br/>27 checks, data/hive/"]
     end
+    HIVE -->|"read-only queries<br/>(Beeline)"| DASH
     CSV -->|"upload"| HDFS
     HEXP --> CMP["retailpulse hive compare"]
     EXP -->|"expected values"| CMP
@@ -49,8 +53,11 @@ flowchart LR
     CMP --> RES["PASS / FAIL report"]
 ```
 
-The dashboard reads only `data/reference/`. It never queries Hive, so none of its figures are Hive
-results.
+By default the dashboard runs five read-only queries against Hive (`localhost:10000`) and says
+"Data source: Live Hive" with the time of the last refresh. It reads `data/reference/` only when you
+select the Python reference baseline or when Hive can not be reached; it then shows a "(fallback)"
+banner and those figures are not Hive results. See [docs/dashboard.md](docs/dashboard.md) and
+[docs/operations.md](docs/operations.md).
 
 ## Technology stack
 
@@ -71,10 +78,11 @@ src/retailpulse/      CLI, ingestion, preprocessing, analytics (reference + expo
                       dashboard data layer, Hive contract/comparator
 dashboard/app.py      Streamlit dashboard
 hql/                  HiveQL: 01-03 setup, analytics/ views, export/ queries, checks/ (27 checks)
-docker/               docker-compose.yml, Hadoop image (Dockerfile, fetch.sh), Hadoop/Hive config
-docs/                 data-quality.md, dashboard.md, hive.md
-tests/unit/           447 tests (pytest)
-data/                 generated data and evidence (Git-ignored; only .gitkeep files are tracked)
+docker/               docker-compose.yml, stack.sh (start/stop), Hadoop image (Dockerfile, fetch.sh), config
+docs/                 data-quality.md, dashboard.md, hive.md, operations.md
+tests/unit/           unit tests (pytest); tests/integration/ offline chain tests and optional live-Hive tests
+data/                 generated data and evidence (ignored by .gitignore; tracked exceptions: .gitkeep files,
+                      data/reference/manifest.json and 65 allow-listed data/hive/ evidence files)
 Makefile, pyproject.toml, .env.example, .streamlit/config.toml
 ```
 
@@ -172,12 +180,38 @@ make test                          # python -m pytest tests/unit
 make lint                          # ruff check .
 ```
 
-`make test` runs the 447 unit tests, which never need Docker, Hive or HDFS. A few of them are
-skipped when the generated data is absent.
+`make test` runs the unit tests, which never need Docker, Hive or HDFS. Tests that read the real
+reference exports skip when the ignored export CSVs are absent (create them with `make reference`).
+`make test` does not run `tests/integration/`; use `.venv/bin/python -m pytest tests` for the whole
+suite. The offline integration tests need no Docker. The live-Hive tests
+(`tests/integration/test_live_hive.py`) are skipped by default and run only with
+`RETAILPULSE_LIVE_HIVE=1` and a reachable HiveServer2.
+
+## Starting and stopping the Hadoop and Hive containers
+
+```bash
+docker/stack.sh status     # read-only
+docker/stack.sh start      # existing containers only: namenode, datanode, then hive
+docker/stack.sh stop       # hive first, then datanode, then namenode
+```
+
+**Do not recreate the Hive container** (`docker compose up` after a change, `down`, `rm`,
+`--force-recreate`): the Hive metastore is an embedded Derby database inside that container with no
+volume, and recreating the container deletes it (the HDFS data survives, the tables and views do
+not). Never remove the volumes `hdfs-name` and `hdfs-data`. Details, the one-time creation steps
+and proposed hardening are in [docs/hive.md](docs/hive.md).
+
+**Backups.** `data/hive_backups/` holds local, Git-ignored copies: replaced canonical exports, a copy of
+the Derby metastore taken from the stopped container, and an archived live Hive run. Keep at least
+one verified copy of the metastore before any container change; each backup folder has a SHA-256
+list to check it with.
 
 ## Generated outputs and artifacts
 
-All of the following are generated locally and Git-ignored.
+All of the following are generated locally and ignored by `.gitignore`, with an explicit allow-list for
+two exceptions that stay tracked: `data/reference/manifest.json` and the historical Hive evidence under
+`data/hive/` (65 files from the 2026-10-27 run; see `docs/hive.md`). New files there, such as
+`comparison_report.json`, stay ignored.
 
 | Path | Content |
 |---|---|
@@ -202,8 +236,9 @@ All of the following are generated locally and Git-ignored.
   file is under-replicated because it requests three replicas on one DataNode.
 - **Fragile settings:** the HDFS proxy-user rule depends on the Docker subnet, and the embedded Hive
   metastore is lost if the Hive container is recreated (details in `docs/hive.md`).
-- **Dashboard:** it shows the Python reference, not live Hive results. Money is shown without a
-  currency symbol because the source does not state the currency.
+- **Dashboard:** it shows live Hive results when HiveServer2 answers and the labelled Python
+  reference otherwise; a Hive load takes about 20 to 30 s. Money is shown without a currency symbol
+  because the source does not state the currency.
 - **Formatting:** `make lint` runs `ruff check`; `ruff format --check` currently reports formatting
   differences in some existing files.
 

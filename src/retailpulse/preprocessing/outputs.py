@@ -122,9 +122,12 @@ def validate_processed(processed_dir: Path) -> list[str]:
     if missing:
         return [f"missing output file(s): {', '.join(missing)}. Run `retailpulse data clean`."]
     failures: list[str] = []
-    clean = pd.read_csv(clean_p, dtype=ID_DTYPES, keep_default_na=True)
-    rejected = pd.read_csv(rej_p, dtype=ID_DTYPES)
-    report = json.loads(rep_p.read_text())
+    try:
+        clean = pd.read_csv(clean_p, dtype=ID_DTYPES, keep_default_na=True)
+        rejected = pd.read_csv(rej_p, dtype=ID_DTYPES)
+        report = json.loads(rep_p.read_text())
+    except (pd.errors.EmptyDataError, pd.errors.ParserError, ValueError) as exc:
+        return [f"an output file is empty or unreadable ({exc}). Run `retailpulse data clean`."]
     if list(clean.columns) != OUTPUT_COLUMNS:
         failures.append("clean file columns differ from the documented schema")
         return failures

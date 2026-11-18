@@ -4,3 +4,17 @@ address = "127.0.0.1"   # bind to localhost only
 
 [browser]
 gatherUsageStats = false
+
+# Uncaught exceptions show only a generic message in the browser (no stack trace, exception text
+# or local paths); the full traceback is still printed to the server console.
+[client]
+showErrorDetails = "none"
+
+# Presentation only: light theme matching dashboard/app.py (also themes the data grids).
+[theme]
+base = "light"
+primaryColor = "#356A8A"
+backgroundColor = "#F5F6F8"
+secondaryBackgroundColor = "#FFFFFF"
+textColor = "#202938"
+borderColor = "#E2E6EB"

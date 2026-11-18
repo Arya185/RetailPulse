@@ -18,7 +18,7 @@ from retailpulse.analytics.export import EXPORTS, export_reference
 from retailpulse.pipeline import main
 from retailpulse.preprocessing.clean import CleaningConfig, clean_dataframe
 from retailpulse.preprocessing.outputs import write_outputs
-from tests.unit.helpers import make_raw
+from tests.unit.helpers import make_raw, skip_unless_real_reference
 
 TABLES = list(hcmp.TABLES)
 KINDS = dd.KIND_BY_TABLE
@@ -571,6 +571,108 @@ def test_reconciliation_header_and_unparsable_values(hive_dir, ref_dir):
     assert "unparsable result 'NULL'" in info["problems"][0]["message"]
 
 
+# ----------------------------------------------------------------------- Beeline-style regressions
+# Regression for the stale data/hive exports: Hive 4.1.0 prints CAST(boolean AS STRING) as
+# TRUE / FALSE and the old exports sorted the STRING alias as text. The comparator is strict on
+# purpose (docs/hive.md): the exports must lower-case booleans and order numerically.
+
+
+@pytest.mark.parametrize(("table", "column"), [
+    ("monthly_revenue", "is_partial_month"), ("top_products", "is_alpha_only_code")])
+@pytest.mark.parametrize("variant", ["TRUE/FALSE", "True/False"])
+def test_uppercase_boolean_representation_fails_for_every_row(hive_dir, ref_dir, table, column,
+                                                              variant):
+    convert = str.upper if variant == "TRUE/FALSE" else str.capitalize
+
+    def fn(h, b):
+        for row in b:
+            row[col(table, column)] = convert(row[col(table, column)])
+        return h, b
+
+    info = malformed(hive_dir, ref_dir, table, fn)
+    n = len(load_ref(ref_dir, table)[1])
+    assert info["problem_counts"] == {"malformed_value": n}  # one per row, nothing hidden
+    assert all(p["column"] == column and "'true' or 'false'" in p["message"]
+               for p in info["problems"])
+
+
+def test_lowercase_booleans_still_pass(hive_dir, ref_dir):
+    report = compare(hive_dir, ref_dir)
+    assert report["tables"]["monthly_revenue"]["status"] == "pass"
+    assert report["tables"]["top_products"]["status"] == "pass"
+
+
+@pytest.mark.parametrize(("table", "key"), [
+    ("country_sales", "country"), ("top_products", "stock_code"), ("customer_rfm", "customer_id")])
+def test_wrong_sort_with_correct_values_is_only_a_row_order_failure(hive_dir, ref_dir, table,
+                                                                    key):
+    # The stale country_sales.tsv has right values in the wrong order (revenue sorted as text,
+    # ranks as 1, 10, 100...). Sorting by the key column is a different order from the reference.
+    reference = load_ref(ref_dir, table)[1]
+    wrong = sorted(reference, key=lambda r: r[col(table, key)])
+    if wrong == reference:
+        wrong = reference[::-1]
+    edit(hive_dir, ref_dir, table, lambda h, b: (h, [list(r) for r in wrong]))
+    info = compare(hive_dir, ref_dir)["tables"][table]
+    assert info["status"] == "fail" and info["problem_counts"] == {"row_order": 1}
+
+
+def test_order_check_is_not_skipped_when_other_problems_exist(hive_dir, ref_dir):
+    def fn(h, b):
+        b = b[::-1]
+        b[0][col("monthly_revenue", "is_partial_month")] = "TRUE"
+        return h, b
+
+    counts = malformed(hive_dir, ref_dir, "monthly_revenue", fn)["problem_counts"]
+    assert counts["malformed_value"] == 1 and counts["row_order"] == 1
+
+
+@pytest.mark.parametrize("table", TABLES)
+def test_each_table_reports_a_missing_column_with_the_header_found(hive_dir, ref_dir, table):
+    def fn(h, b):
+        i = len(h) - 1
+        return h[:i], [r[:i] for r in b]
+
+    info = malformed(hive_dir, ref_dir, table, fn)
+    assert info["problem_counts"] == {"header": 1}
+    assert info["actual_rows"] is None  # rows are not compared against a wrong header
+    assert "missing column(s)" in info["problems"][0]["message"]
+
+
+def test_empty_data_files_for_every_table(hive_dir, ref_dir):
+    for table in TABLES:
+        (hive_dir / f"{table}.tsv").write_bytes(b"")
+    report = compare(hive_dir, ref_dir)
+    assert report["status"] == "fail" and set(report["failed"]) == set(TABLES)
+    for table in TABLES:
+        assert report["tables"][table]["problem_counts"] == {"header": 1}
+        assert "empty" in problems(report, table)[0]["message"]
+
+
+def test_empty_checks_file_fails_the_run(hive_dir, ref_dir):
+    # The stale data/hive/checks.tsv is 0 bytes (left by the failed single-query reconciliation).
+    (hive_dir / "checks.tsv").write_bytes(b"")
+    report = compare(hive_dir, ref_dir)
+    info = report["reconciliation"]
+    assert info["status"] == "fail" and report["status"] == "fail"
+    assert info["problem_counts"] == {"header": 1} and "empty" in info["problems"][0]["message"]
+    assert report["failed"] == ["checks"]  # the four exports themselves still pass
+
+
+def test_header_only_checks_file_reports_every_check_missing(hive_dir, ref_dir):
+    checks_file(hive_dir, ref_dir, lambda rows: [])
+    info = compare(hive_dir, ref_dir)["reconciliation"]
+    assert info["status"] == "fail"
+    assert info["problem_counts"] == {"check_mismatch": len(hc.CHECKS)}
+
+
+def test_checks_file_missing_a_column(hive_dir, ref_dir):
+    (hive_dir / "checks.tsv").write_text("check_name\nraw_rows\n", encoding="utf-8")
+    info = compare(hive_dir, ref_dir)["reconciliation"]
+    assert info["problem_counts"] == {"header": 1}
+    assert "missing column(s) ['actual']" in info["problems"][0]["message"]
+
+
 # ----------------------------------------------------------------------- CLI
 
 
@@ -651,8 +753,7 @@ def test_expected_filenames():
 
 def test_real_reference_written_as_tsv_compares_clean_when_present(tmp_path):
     real = dd.default_reference_dir()
-    if not (real / "manifest.json").exists():
-        pytest.skip("real exports not generated")
+    skip_unless_real_reference(real)
     out = tmp_path / "selfcheck"  # NOT Hive output: the reference re-written in the tsv layout
     out.mkdir()
     for table in TABLES:

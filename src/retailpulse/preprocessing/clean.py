@@ -16,8 +16,10 @@ import hashlib
 from dataclasses import dataclass, field
 from datetime import datetime
 from pathlib import Path
+from zipfile import BadZipFile
 
 import pandas as pd
+from openpyxl.utils.exceptions import InvalidFileException
 
 SOURCE_COLUMNS = (
     "InvoiceNo",
@@ -239,6 +241,11 @@ def read_workbook(path: Path) -> pd.DataFrame:
     except FileNotFoundError as exc:
         raise FileNotFoundError(
             f"{path} not found. Run `retailpulse data download` first."
+        ) from exc
+    except (BadZipFile, InvalidFileException) as exc:
+        raise SchemaError(
+            f"{path} is not a readable Excel workbook (corrupt or partial download?). "
+            "Re-run `retailpulse data download --force`."
         ) from exc
     validate_columns(df.columns)
     return df

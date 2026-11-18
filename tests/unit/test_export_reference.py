@@ -203,3 +203,14 @@ def test_cli_help(capsys):
     with pytest.raises(SystemExit) as exc:
         main(["analytics", "export-reference", "--help"])
     assert exc.value.code == 0 and "usage" in capsys.readouterr().out.lower()
+
+
+def test_wrong_schema_csv_is_a_clear_error_and_writes_nothing(tmp_path, capsys):
+    source = tmp_path / "online_retail_clean.csv"
+    source.write_text("a,b\n1,2\n", encoding="utf-8")
+    out = tmp_path / "reference"
+    assert main(["analytics", "export-reference", "--input", str(source),
+                 "--output-dir", str(out)]) == 1
+    err = capsys.readouterr().err
+    assert "not a cleaned retail CSV" in err and "is_valid_sale" in err
+    assert not out.exists()

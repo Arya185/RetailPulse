@@ -79,7 +79,7 @@ def sha256_file(path: Path) -> str:
 def load_clean(path: Path) -> pd.DataFrame:
     """Read the cleaned CSV. Text columns stay text and only an empty field is missing."""
     try:
-        return pd.read_csv(
+        df = pd.read_csv(
             path,
             dtype={**dict.fromkeys(TEXT_COLS, str), **dict.fromkeys(BOOL_COLS, bool)},
             keep_default_na=False,
@@ -87,6 +87,13 @@ def load_clean(path: Path) -> pd.DataFrame:
         )
     except FileNotFoundError as exc:
         raise ExportError(f"{path} not found. Run `retailpulse data clean` first.") from exc
+    missing = [c for c in (*TEXT_COLS, *BOOL_COLS, "quantity") if c not in df.columns]
+    if missing:
+        raise ExportError(
+            f"{path} is not a cleaned retail CSV: missing column(s) {', '.join(missing)}. "
+            "Run `retailpulse data clean` first."
+        )
+    return df
 
 
 def independent_totals(path: Path) -> dict:

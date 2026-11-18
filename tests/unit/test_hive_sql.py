@@ -19,7 +19,7 @@ from retailpulse.analytics.reference import (
 from retailpulse.preprocessing.clean import OUTPUT_COLUMNS as CSV_COLUMNS
 from retailpulse.preprocessing.clean import CleaningConfig, clean_dataframe
 from retailpulse.preprocessing.outputs import write_outputs
-from tests.unit.helpers import make_raw
+from tests.unit.helpers import make_raw, skip_unless_real_reference
 
 HQL = hc.HQL_DIR
 DOCS = HQL.parent / "docs" / "hive.md"
@@ -593,9 +593,11 @@ def test_dashboard_and_data_quality_docs_agree_with_the_verified_hive_status():
     quality = re.sub(r"\s+", " ", (docs / "data-quality.md").read_text(encoding="utf-8").lower())
     assert "no hive or hdfs comparison yet" not in dashboard
     assert "later milestones" not in quality
-    # the dashboard still shows the Python baseline only, and says where the Hive result lives
+    # the dashboard queries live Hive, labels the Python baseline as not Hive output, and says
+    # where the Hive-versus-Python comparison lives
     assert "not hive output" in dashboard and "hive.md" in dashboard
-    assert "does not display hive results" in dashboard
+    assert "live hive" in dashboard and "(fallback)" in dashboard
+    assert "does not run the 27 reconciliation checks" in dashboard
     assert "not an independent oracle" in dashboard
     assert "single-node" in quality and "hive.md" in quality
 
@@ -664,8 +666,7 @@ def test_formulas_reproduce_the_real_reference_exports_when_present():
     import retailpulse.dashboard_data as dd
 
     real = dd.default_reference_dir()
-    if not (real / "manifest.json").exists():
-        pytest.skip("real exports not generated")
+    skip_unless_real_reference(real)
     data = dd.load_reference(real)
     for row in data.monthly.itertuples():
         if row.valid_invoices:

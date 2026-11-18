@@ -1,4 +1,6 @@
 import json
+import logging
+import tomllib
 from decimal import Decimal
 from pathlib import Path
 
@@ -11,7 +13,7 @@ import retailpulse.dashboard_data as dd  # noqa: E402
 from retailpulse.analytics.export import export_reference  # noqa: E402
 from retailpulse.preprocessing.clean import CleaningConfig, clean_dataframe  # noqa: E402
 from retailpulse.preprocessing.outputs import write_outputs  # noqa: E402
-from tests.unit.helpers import make_raw  # noqa: E402
+from tests.unit.helpers import make_raw, skip_unless_real_reference  # noqa: E402
 
 APP = Path(__file__).resolve().parents[2] / "dashboard" / "app.py"
 TABS = ["Overview", "Monthly", "Countries", "Products", "Customers (RFM)", "Data provenance"]
@@ -94,14 +96,43 @@ def test_no_currency_symbol_anywhere(data_dir):
     assert any("does not state the currency" in s for s in texts(at))
 
 
-def test_labelled_as_python_baseline_and_never_claims_hive(data_dir):
+def all_text(at: AppTest) -> list[str]:
+    """Every user-visible text element, including the sidebar, code blocks and expander labels."""
+    elements = [*at.markdown, *at.caption, *at.info, *at.warning, *at.error, *at.success,
+                *at.subheader, *at.title, *at.code, *at.sidebar.markdown, *at.sidebar.caption]
+    return [e.value for e in elements] + [x.label for x in at.expander]
+
+
+def test_one_provenance_notice_says_python_reference_not_hive(data_dir):
     at = run_app()
-    assert any("Python reference baseline - not Hive output" in e.value for e in at.info)
-    for text in texts(at):
+    notices = [e.value for e in at.info if "Python reference baseline" in e.value]
+    assert len(notices) == 1
+    assert "not Hive query results" in notices[0] and "Data source" in notices[0]
+    # the notice is the only place that names the baseline: no badge, no sidebar repeat
+    mentions = [t for t in all_text(at) if "reference baseline" in t.lower()]
+    assert mentions == notices
+    assert not any("rp-pill" in t for t in all_text(at))
+    for text in all_text(at):
         lowered = text.lower()
         if "hive" in lowered:
-            assert "not hive" in lowered or "have not produced" in lowered, text
-    assert any("not Hive output" in e.value for e in at.sidebar.caption)
+            assert "not hive" in lowered, text
+
+
+def test_no_local_path_is_shown_anywhere(data_dir):
+    at = run_app()
+    assert not any("Reference directory" in x.label for x in at.expander)
+    for text in all_text(at):
+        assert str(data_dir) not in text and str(Path.home()) not in text, text
+    sidebar = " ".join(e.value for e in [*at.sidebar.markdown, *at.sidebar.caption])
+    assert "Reference exports verified" in sidebar and "Generated (UTC)" in sidebar
+
+
+def test_package_versions_are_collapsed_diagnostics(data_dir):
+    at = run_app()
+    labels = [x.label for x in at.expander]
+    assert "Package versions at export" not in labels
+    diagnostics = next(x for x in at.expander if x.label.startswith("Diagnostics"))
+    assert not diagnostics.proto.expanded
 
 
 def test_unattributed_revenue_is_explained_as_derived(data_dir):
@@ -115,6 +146,7 @@ def test_partial_month_warning_shown(data_dir):
     warnings = [w.value for w in at.warning]
     assert any("Partial month: 2011-03" in w and "not comparable" in w for w in warnings)
     assert any("latest valid sale is dated" in w for w in warnings)
+    assert len(warnings) == 1 and len(warnings[0]) < 260  # compact
 
 
 def test_monthly_table_and_net_revenue_caveat(data_dir):
@@ -196,7 +228,9 @@ def test_customers_tab_explains_scores_and_claims_no_segments(data_dir):
     joined = " ".join(texts(at))
     assert "R score 5 = most recent" in joined and "F score 5 = most frequent" in joined
     assert "M score 5 = highest spend" in joined
-    assert any("No customer segments are defined yet" in i.value for i in at.info)
+    note = next(i.value for i in at.info if "segmentation" in i.value)
+    assert note.startswith("Customer segmentation is not implemented in this version")
+    assert "recency, frequency and monetary values" in note
     customers = frame_with(at, "Customer ID")
     assert customers["Customer ID"].tolist() == ["00123", "17850"]  # leading zeros kept
     assert {"R score", "F score", "M score"} <= set(customers.columns)
@@ -224,6 +258,9 @@ def test_missing_exports_show_actionable_error(tmp_path, monkeypatch):
     assert any(COMMAND in e.value for e in at.error)
     assert any(c.value == COMMAND for c in at.code)
     assert not at.metric and not at.tabs
+    for text in all_text(at):
+        assert str(tmp_path) not in text and str(Path.home()) not in text, text
+    assert any("<reference dir>" in e.value for e in at.error)
 
 
 def test_corrupted_export_is_reported_not_crashed(data_dir):
@@ -239,6 +276,78 @@ def test_malformed_manifest_is_reported(data_dir):
     (data_dir / "reference" / "manifest.json").write_text("{broken")
     at = run_app()
     assert not at.exception and any("not valid JSON" in e.value for e in at.error)
+
+
+# ----------------------------------------------------------------------- error disclosure
+
+CONFIG = Path(__file__).resolve().parents[2] / ".streamlit" / "config.toml"
+
+
+def test_streamlit_config_hides_error_details_and_keeps_other_settings():
+    config = tomllib.loads(CONFIG.read_text(encoding="utf-8"))
+    assert config["client"]["showErrorDetails"] == "none"
+    assert config["server"]["address"] == "127.0.0.1"  # localhost binding unchanged
+    assert config["browser"]["gatherUsageStats"] is False  # telemetry setting unchanged
+    assert config["theme"]["base"] == "light" and config["theme"]["backgroundColor"] == "#F5F6F8"
+
+
+@pytest.fixture
+def repo_error_setting():
+    """Apply the repository's own showErrorDetails value for the test, then restore it."""
+    from streamlit import config as st_config
+
+    previous = st_config.get_option("client.showErrorDetails")
+    wanted = tomllib.loads(CONFIG.read_text(encoding="utf-8"))["client"]["showErrorDetails"]
+    st_config.set_option("client.showErrorDetails", wanted)
+    yield wanted
+    st_config.set_option("client.showErrorDetails", previous)
+
+
+def test_unexpected_errors_show_no_traceback_or_details_to_visitors(
+    data_dir, monkeypatch, repo_error_setting
+):
+    leaky = "secret detail at /Users/someone/private/file.csv"
+
+    def boom(*_args, **_kwargs):
+        raise RuntimeError(leaky)
+
+    monkeypatch.setattr(dd, "load_reference", boom)
+    records: list[str] = []
+
+    class Collect(logging.Handler):
+        def emit(self, record: logging.LogRecord) -> None:
+            records.append(self.format(record))
+
+    from streamlit import error_util  # the logger Streamlit uses for uncaught app exceptions
+
+    handler = Collect()
+    error_util._LOGGER.addHandler(handler)
+    try:
+        at = run_app()
+    finally:
+        error_util._LOGGER.removeHandler(handler)
+    assert len(at.exception) == 1
+    shown = at.exception[0]
+    assert shown.stack_trace == []
+    visible = " ".join([shown.message, shown.type or "", *at.markdown.values, *texts(at)])
+    assert "secret detail" not in visible and "/Users/" not in visible
+    assert "RuntimeError" not in visible and "load_reference" not in visible
+    # the developer still gets the full traceback in the server log (console)
+    log = "\n".join(records)
+    assert leaky in log and "Traceback" in log and "RuntimeError" in log
+
+
+def test_expected_missing_data_error_is_unchanged_with_details_hidden(
+    tmp_path, monkeypatch, repo_error_setting
+):
+    monkeypatch.setenv("RETAILPULSE_DATA_DIR", str(tmp_path / "empty"))
+    at = run_app()
+    assert not at.exception  # a handled st.error, not an uncaught exception
+    assert any("Reference data problem" in e.value and "<reference dir>" in e.value
+               for e in at.error)
+    assert any(c.value == COMMAND for c in at.code)
+    for text in all_text(at):
+        assert str(tmp_path) not in text and str(Path.home()) not in text, text
 
 
 # ----------------------------------------------------------------------- caching & freshness
@@ -299,8 +408,7 @@ def test_freshness_messages(data_dir, monkeypatch, status, where, fragment):
 def test_runs_against_the_real_exports_when_present(monkeypatch):
     monkeypatch.delenv("RETAILPULSE_DATA_DIR", raising=False)
     real = dd.default_reference_dir()
-    if not (real / "manifest.json").exists():
-        pytest.skip("real exports not generated")
+    skip_unless_real_reference(real)
     before = {p.name: p.read_bytes() for p in real.iterdir()}
     at = run_app()
     assert not at.exception and not at.error

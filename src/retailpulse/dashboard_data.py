@@ -87,13 +87,15 @@ class ReferenceData:
     flags. ``manifest`` is the parsed manifest. ``directory`` is where they were read from.
     """
 
-    directory: Path
+    directory: Path | None
     manifest: dict
     monthly: pd.DataFrame
     countries: pd.DataFrame
     products: pd.DataFrame
     customers: pd.DataFrame
     derived: DerivedFigures
+    source: str = "python"  # "python": reference exports; "hive": live HiveServer2 queries
+    hive: dict | None = None  # provenance of a live Hive load (see retailpulse.hive_source)
 
 
 # --------------------------------------------------------------------------- paths
@@ -216,31 +218,62 @@ def _column(kind: str, values: list) -> pd.Series:
     return pd.Series(values, dtype="object")  # Decimal / None
 
 
+def parse_table(name: str, header: list[str] | None, records, columns: list[str],
+                kinds: dict[str, str], rows: int | None = None) -> pd.DataFrame:
+    """Strictly parse already-split records (the CSV reader and the Hive reader share this).
+
+    ``header`` must equal ``columns``; every record needs one field per column and every cell
+    must parse as its kind. ``rows``, when given, is the expected number of data rows.
+    """
+    if header != columns:
+        raise ReferenceDataError(
+            f"{name}: header {header} does not match expected columns {columns}. {HINT}"
+        )
+    values: dict[str, list] = {c: [] for c in columns}
+    for line_no, rec in enumerate(records, start=2):
+        if len(rec) != len(columns):
+            raise ReferenceDataError(
+                f"{name} line {line_no}: {len(rec)} fields, expected {len(columns)}"
+            )
+        for column, raw in zip(columns, rec, strict=True):
+            try:
+                values[column].append(_parse_cell(kinds[column], raw))
+            except ValueError as exc:
+                raise ReferenceDataError(
+                    f"{name} line {line_no}, column '{column}': {exc}"
+                ) from exc
+    count = len(values[columns[0]])
+    if rows is not None and count != rows:
+        raise ReferenceDataError(f"{name}: {count} data rows, manifest says {rows}")
+    return pd.DataFrame({c: _column(kinds[c], values[c]) for c in columns})
+
+
 def _read_table(path: Path, columns: list[str], kinds: dict[str, str], rows: int) -> pd.DataFrame:
     with path.open(newline="", encoding="utf-8") as fh:
         reader = csv.reader(fh)
         header = next(reader, None)
-        if header != columns:
+        return parse_table(path.name, header, reader, columns, kinds, rows)
+
+
+def check_consistency(frames: dict[str, pd.DataFrame], total: Decimal) -> Decimal:
+    """The cross-table checks shared by both sources; returns the known-customer revenue.
+
+    Monthly, country and product revenue must each equal the valid-sale revenue, and the customers'
+    monetary total can not exceed it.
+    """
+    for key, label in (("monthly_revenue", "monthly"), ("country_sales", "country"),
+                       ("top_products", "product")):
+        got = sum(frames[key]["gross_revenue"], Decimal(0))
+        if got != total:
             raise ReferenceDataError(
-                f"{path.name}: header {header} does not match expected columns {columns}. {HINT}"
+                f"{label} revenue {got} does not equal valid-sale revenue {total}"
             )
-        values: dict[str, list] = {c: [] for c in columns}
-        for line_no, rec in enumerate(reader, start=2):
-            if len(rec) != len(columns):
-                raise ReferenceDataError(
-                    f"{path.name} line {line_no}: {len(rec)} fields, expected {len(columns)}"
-                )
-            for name, raw in zip(columns, rec, strict=True):
-                try:
-                    values[name].append(_parse_cell(kinds[name], raw))
-                except ValueError as exc:
-                    raise ReferenceDataError(
-                        f"{path.name} line {line_no}, column '{name}': {exc}"
-                    ) from exc
-    count = len(values[columns[0]])
-    if count != rows:
-        raise ReferenceDataError(f"{path.name}: {count} data rows, manifest says {rows}")
-    return pd.DataFrame({c: _column(kinds[c], values[c]) for c in columns})
+    known = sum(frames["customer_rfm"]["monetary"], Decimal(0))
+    if known > total:
+        raise ReferenceDataError(
+            f"customer monetary total {known} exceeds valid-sale revenue {total}"
+        )
+    return known
 
 
 # --------------------------------------------------------------------------- loading
@@ -272,18 +305,7 @@ def load_reference(directory: Path | str | None = None) -> ReferenceData:
         total = parse_decimal(str(manifest["summary"]["valid_sale_revenue"]))
     except ValueError as exc:
         raise ReferenceDataError(f"manifest summary valid_sale_revenue: {exc}") from exc
-    for key, label in (("monthly_revenue", "monthly"), ("country_sales", "country"),
-                       ("top_products", "product")):
-        got = sum(frames[key]["gross_revenue"], Decimal(0))
-        if got != total:
-            raise ReferenceDataError(
-                f"{label} revenue {got} does not equal manifest valid-sale revenue {total}"
-            )
-    known = sum(frames["customer_rfm"]["monetary"], Decimal(0))
-    if known > total:
-        raise ReferenceDataError(
-            f"customer monetary total {known} exceeds valid-sale revenue {total}"
-        )
+    known = check_consistency(frames, total)
     return ReferenceData(
         directory=directory,
         manifest=manifest,

@@ -16,3 +16,22 @@ def good_rows():
 @pytest.fixture
 def raw_df(good_rows):
     return make_raw(good_rows)
+
+
+@pytest.fixture(autouse=True)
+def dashboard_uses_python_and_never_reaches_real_hive(monkeypatch, request):
+    """Unit tests run offline: the dashboard defaults to the Python reference here, and any
+    attempt to query real Hive fails loudly unless a test mocks ``load_hive_data`` itself.
+
+    ``test_hive_source.py`` tests ``load_hive_data`` itself, always with a fake runner and a
+    patched connection probe, so the guard is not installed there."""
+    import retailpulse.hive_source as hs
+
+    monkeypatch.setenv("RETAILPULSE_DASHBOARD_SOURCE", "python")
+    if request.module.__name__.endswith("test_hive_source"):
+        return
+
+    def blocked(*args, **kwargs):
+        raise AssertionError("a unit test tried to reach real Hive; mock load_hive_data")
+
+    monkeypatch.setattr(hs, "load_hive_data", blocked)

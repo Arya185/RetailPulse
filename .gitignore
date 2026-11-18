@@ -55,8 +55,24 @@ logs/
 # Downloaded Hadoop tarball (resumable fetch, see docker/hadoop/fetch.sh)
 docker/hadoop/dist/
 
-# Reproducible Python reference baselines (regenerate with: retailpulse analytics export-reference)
-data/reference/
+# Reproducible Python reference baselines (regenerate with: retailpulse analytics export-reference).
+# Only the manifest is tracked; the CSVs are ignored.
+data/reference/*
+!data/reference/manifest.json
 
-# Hive query exports and comparison reports (retailpulse hive compare)
-data/hive/
+# Hive query exports and comparison reports (retailpulse hive compare). Everything is ignored
+# except the historical evidence from the 2026-10-27 run (see docs/hive.md), allow-listed here:
+# the stage logs and reports 4*_*, the reconciliation run in checks_run/, and the five canonical
+# export files. New files (for example comparison_report.json) stay ignored.
+data/hive/*
+!data/hive/4[a-z]_*
+!data/hive/checks_run/
+!data/hive/checks.tsv
+!data/hive/monthly_revenue.tsv
+!data/hive/country_sales.tsv
+!data/hive/top_products.tsv
+!data/hive/customer_rfm.tsv
+
+# Local backups of Hive evidence and the Derby metastore (policy: README.md and docs/operations.md):
+# each folder carries its own SHA-256 list; the backups themselves are not committed.
+data/hive_backups/

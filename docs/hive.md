@@ -28,9 +28,20 @@ What that does and does not show:
 
 Checks are exact (decimals compared as `Decimal`, no tolerance).
 
+## Latest live verification (2026-11-16)
+
+A second, live Hive run on 2026-11-16 reproduced the exports and all 27 checks and matched the
+files below byte for byte; it is separate from this 2026-10-27 evidence. The dashboard now queries
+live Hive (its own five read-only queries, same views and export files) and falls back to the
+Python reference, labelled, when Hive is down. Details, the archive location, the dashboard's
+Hive source and how to start and stop the stack safely are in [operations.md](operations.md) and
+[dashboard.md](dashboard.md).
+
 ## What was executed, and where the evidence is
 
-`data/hive/` is Git-ignored: the evidence exists on the machine that ran it, not in the repository.
+`data/hive/` matches a `.gitignore` pattern, but 65 of its files were force-tracked in the 2026-10-27 commit (4884c5f) and are
+historical evidence of the run: stage logs, the `4s_*` exports, `customer_rfm.tsv`, `checks_run/` and the comparison
+reports. New files written there stay untracked unless force-added; the tests do not read them.
 
 | Step | Script | Evidence (under `data/hive/`) |
 |---|---|---|
@@ -44,10 +55,24 @@ Checks are exact (decimals compared as `Decimal`, no tolerance).
 | Comparison | `retailpulse hive compare` | `4w_comparison_report.json` (PASS, all four exports and the checks) |
 
 History kept as evidence, not deleted: `4r_comparison_report.json` (first comparison: FAIL, see
-"Defects found by the comparison"), the exports from that run (`monthly_revenue.tsv`,
-`country_sales.tsv`, `top_products.tsv`), `4s_comparison_report.json` (four exports PASS, no checks
-file), and the failed single-query reconciliation (`4r_export_checks.err`, `4u_checks.err`, the empty
-`checks.tsv` and `4u_checks.tsv`).
+"Defects found by the comparison"), `4s_comparison_report.json` (four exports PASS, no checks
+file), and the failed single-query reconciliation (`4r_export_checks.err`, `4u_checks.err` and
+`4u_checks.tsv`).
+
+**Canonical files (promoted 2026-11-16).** The unprefixed `monthly_revenue.tsv`,
+`country_sales.tsv`, `top_products.tsv` and `checks.tsv` used to be the failed first-run exports
+(uppercase `TRUE`/`FALSE`, text sort order) and an empty checks file. They were replaced by
+byte-identical copies of `4s_monthly_revenue.tsv`, `4s_country_sales.tsv`, `4s_top_products.tsv`
+and `checks_run/checks.tsv`, whose SHA-256 values equal those recorded in
+`4w_comparison_report.json` (one passing run). `customer_rfm.tsv` was already the passing file.
+This is a copy of the 2026-10-27 Hive output, not a new Hive run. The replaced files are kept,
+with their hashes, in `data/hive_backups/<timestamp>/` (outside `data/hive/`).
+
+**Content identity versus generation time.** The Python reference was regenerated on 2026-11-16
+(`generated_at_utc` in `data/reference/manifest.json`). The four reference CSVs and the cleaned
+source are byte-identical to the ones of 2026-10-27 (same SHA-256), so only the timestamp
+differs. The older Hive reports (`4s_*`, `4w_*`) record the earlier timestamp; they match the
+current reference by content and hash, not by generation time.
 
 ## Environment
 
@@ -175,7 +200,7 @@ verified `data/reference/*.csv`. The reference is read, never written, and is fi
 
 ### Expected files
 
-A directory (default `data/hive/`, Git-ignored) containing, for the default `tsv` layout:
+A directory (default `data/hive/`, matched by `.gitignore`; see the evidence note above) containing, for the default `tsv` layout:
 
 | File | Produced by | Compared with |
 |---|---|---|
@@ -303,7 +328,7 @@ them under **one header** (the comparator reads a `name -> value` map; order doe
 repeated check is a failure). Write to a NEW directory; never reuse an old `checks.tsv`:
 
 ```bash
-mkdir -p data/hive/checks_run          # -p: also creates data/hive/ (Git-ignored)
+mkdir -p data/hive/checks_run          # -p: also creates data/hive/ (matched by .gitignore; evidence files are allow-listed)
 for f in hql/checks/reconciliation_0*.hql; do       # numeric order
   n=$(basename "$f" .hql)
   $B -f "$f" > data/hive/checks_run/$n.tsv 2> data/hive/checks_run/$n.err || { echo "$n failed"; break; }
@@ -314,6 +339,12 @@ awk 'FNR==1 && NR!=1 {next} {print}' data/hive/checks_run/reconciliation_0*.tsv 
 
 (`$B` is the Beeline invocation below, with the container path of each file.) Result of the
 verified run: 27 unique rows, 27 of 27 equal to the expected values.
+
+## Operating the existing stack
+
+Start and stop the existing containers with `docker/stack.sh` and **never recreate the Hive
+container**: its embedded Derby metastore is inside it, with no volume. See
+[operations.md](operations.md) for the order, the warnings and the (not applied) hardening proposals.
 
 ## Fresh clone: prepare Hadoop before starting Compose
 

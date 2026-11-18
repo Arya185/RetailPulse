@@ -10,7 +10,7 @@ from retailpulse.analytics.export import EXPORTS, export_reference, sha256_file
 from retailpulse.dashboard_data import ReferenceDataError, load_reference
 from retailpulse.preprocessing.clean import CleaningConfig, clean_dataframe
 from retailpulse.preprocessing.outputs import write_outputs
-from tests.unit.helpers import make_raw
+from tests.unit.helpers import make_raw, missing_reference_files, skip_reason
 
 D = Decimal
 REAL = dd.project_root() / "data" / "reference"
@@ -53,7 +53,7 @@ def rewrite(ref, filename, transform):
 # ----------------------------------------------------------------------- real exports
 
 
-@pytest.mark.skipif(not (REAL / "manifest.json").exists(), reason="real exports not generated")
+@pytest.mark.skipif(bool(missing_reference_files(REAL)), reason=skip_reason(REAL))
 def test_real_exports_load_unchanged_and_reconcile(monkeypatch, tmp_path):
     names = [REAL / "manifest.json", *(REAL / v[0] for v in EXPORTS.values())]
     before = {p.name: p.read_bytes() for p in names}

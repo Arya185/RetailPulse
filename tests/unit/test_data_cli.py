@@ -32,6 +32,16 @@ def test_clean_missing_input_nonzero(capsys):
     assert "data download" in capsys.readouterr().err
 
 
+def test_clean_corrupt_workbook_is_a_clear_error_not_a_traceback(tmp_data_dir, capsys):
+    raw = tmp_data_dir / "raw"
+    raw.mkdir(parents=True)
+    (raw / "Online Retail.xlsx").write_bytes(b"this is not a workbook")
+    assert main(["data", "clean"]) == 1
+    err = capsys.readouterr().err
+    assert "not a readable Excel workbook" in err and "Traceback" not in err
+    assert not (tmp_data_dir / "processed").exists()  # nothing written from a bad input
+
+
 def test_validate_without_outputs_nonzero(capsys):
     assert main(["data", "validate"]) == 1
     assert "FAIL" in capsys.readouterr().err
